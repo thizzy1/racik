@@ -11,4 +11,8 @@ export const WARNA = {
   garis: '#E5E7EB', // garis tepi
   bintang: '#F59E0B', // ikon bintang rating
   favorit: '#EF4444', // ikon hati
+  mudah: '#15803D', // teks label tingkat kesulitan Easy
+  mudahMuda: '#DCFCE7', // latar label tingkat kesulitan Easy
+  sedang: '#B45309', // teks label tingkat kesulitan Medium
+  sedangMuda: '#FEF3C7', // latar label tingkat kesulitan Medium
 };
