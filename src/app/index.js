@@ -1,20 +1,42 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import KartuResep from '@/components/KartuResep';
 import { WARNA } from '@/constants/warna';
 import { DAFTAR_RESEP } from '@/data/resep';
 
 export default function Beranda() {
-  return (
-    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
-      <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
-      <Text style={styles.judul}>Temukan resep favoritmu</Text>
+  const [tersimpan, setTersimpan] = useState([]);
 
-      <View style={styles.grid}>
-        {DAFTAR_RESEP.map((resep) => (
-          <KartuResep key={resep.id} resep={resep} />
-        ))}
+  function ubahSimpan(id) {
+    if (tersimpan.includes(id)) {
+      setTersimpan(tersimpan.filter((idSimpan) => idSimpan !== id));
+    } else {
+      setTersimpan([...tersimpan, id]);
+    }
+  }
+
+  return (
+    <View style={styles.layar}>
+      <View style={styles.kepala}>
+        <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
+        <Text style={styles.judul}>Temukan resep favoritmu</Text>
       </View>
-    </ScrollView>
+
+      <FlatList
+        data={DAFTAR_RESEP}
+        keyExtractor={(resep) => resep.id.toString()}
+        numColumns={2}
+        columnWrapperStyle={styles.barisKolom}
+        contentContainerStyle={styles.isiDaftar}
+        renderItem={({ item }) => (
+          <KartuResep
+            resep={item}
+            tersimpan={tersimpan.includes(item.id)}
+            onTekanSimpan={() => ubahSimpan(item.id)}
+          />
+        )}
+      />
+    </View>
   );
 }
 
@@ -22,8 +44,9 @@ const styles = StyleSheet.create({
   layar: {
     flex: 1,
   },
-  isi: {
-    padding: 16,
+  kepala: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   sapaan: {
     fontSize: 14,
@@ -36,9 +59,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 16,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  isiDaftar: {
+    paddingHorizontal: 16,
+  },
+  barisKolom: {
     justifyContent: 'space-between',
   },
 });
