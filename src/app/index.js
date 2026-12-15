@@ -12,9 +12,12 @@ import KartuResep from '@/components/KartuResep';
 import { WARNA } from '@/constants/warna';
 import { DAFTAR_RESEP } from '@/data/resep';
 
+const DAFTAR_KESULITAN = ['Semua', 'Easy', 'Medium'];
+
 export default function Beranda() {
   const [tersimpan, setTersimpan] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
+  const [kesulitanAktif, setKesulitanAktif] = useState('Semua');
 
   function ubahSimpan(id) {
     if (tersimpan.includes(id)) {
@@ -25,11 +28,14 @@ export default function Beranda() {
   }
 
   const kata = kataKunci.toLowerCase();
-  const resepTampil = DAFTAR_RESEP.filter(
-    (resep) =>
+  const resepTampil = DAFTAR_RESEP.filter((resep) => {
+    const cocokKata =
       resep.name.toLowerCase().includes(kata) ||
-      resep.cuisine.toLowerCase().includes(kata)
-  );
+      resep.cuisine.toLowerCase().includes(kata);
+    const cocokKesulitan =
+      kesulitanAktif === 'Semua' || resep.difficulty === kesulitanAktif;
+    return cocokKata && cocokKesulitan;
+  });
 
   return (
     <View style={styles.layar}>
@@ -51,6 +57,28 @@ export default function Beranda() {
               <Ionicons name="close-circle" size={20} color={WARNA.teksRedup} />
             </Pressable>
           )}
+        </View>
+
+        <View style={styles.barisFilter}>
+          {DAFTAR_KESULITAN.map((tingkat) => {
+            const aktif = kesulitanAktif === tingkat;
+            return (
+              <Pressable
+                key={tingkat}
+                style={[styles.tombolFilter, aktif && styles.tombolFilterAktif]}
+                onPress={() => setKesulitanAktif(tingkat)}
+              >
+                <Text
+                  style={[
+                    styles.teksFilter,
+                    aktif && styles.teksFilterAktif,
+                  ]}
+                >
+                  {tingkat}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         <Text style={styles.jumlah}>{resepTampil.length} resep ditemukan</Text>
@@ -117,6 +145,31 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     color: WARNA.teks,
+  },
+  barisFilter: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  tombolFilter: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: WARNA.kartu,
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+  },
+  tombolFilterAktif: {
+    backgroundColor: WARNA.utama,
+    borderColor: WARNA.utama,
+  },
+  teksFilter: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: WARNA.teksRedup,
+  },
+  teksFilterAktif: {
+    color: WARNA.kartu,
   },
   jumlah: {
     fontSize: 13,
