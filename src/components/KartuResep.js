@@ -2,12 +2,17 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { WARNA } from '@/constants/warna';
 
-export default function KartuResep({ resep, tersimpan, onTekanSimpan }) {
+export default function KartuResep({
+  resep,
+  tersimpan,
+  onTekan,
+  onTekanSimpan,
+}) {
   const totalWaktu = resep.prepTimeMinutes + resep.cookTimeMinutes;
   const mudah = resep.difficulty === 'Easy';
 
   return (
-    <View style={styles.kartu}>
+    <Pressable style={styles.kartu} onPress={onTekan}>
       <View style={styles.wadahGambar}>
         <Image
           source={{ uri: resep.image }}
@@ -64,7 +69,7 @@ export default function KartuResep({ resep, tersimpan, onTekanSimpan }) {
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

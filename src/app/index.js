@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -7,17 +7,40 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import KartuResep from '@/components/KartuResep';
+import { LayarError, LayarMemuat } from '@/components/LayarStatus';
 import { WARNA } from '@/constants/warna';
-import { DAFTAR_RESEP } from '@/data/resep';
+import { ambilDaftarResep } from '@/lib/api';
 
 const DAFTAR_KESULITAN = ['Semua', 'Easy', 'Medium'];
 
 export default function Beranda() {
+  const router = useRouter();
+  const [daftarResep, setDaftarResep] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [pesanError, setPesanError] = useState('');
   const [tersimpan, setTersimpan] = useState([]);
   const [kataKunci, setKataKunci] = useState('');
   const [kesulitanAktif, setKesulitanAktif] = useState('Semua');
+
+  async function muatResep() {
+    setMemuat(true);
+    setPesanError('');
+    try {
+      const data = await ambilDaftarResep();
+      setDaftarResep(data);
+    } catch (error) {
+      setPesanError(error.message);
+    } finally {
+      setMemuat(false);
+    }
+  }
+
+  useEffect(() => {
+    muatResep();
+  }, []);
 
   function ubahSimpan(id) {
     if (tersimpan.includes(id)) {
@@ -27,8 +50,16 @@ export default function Beranda() {
     }
   }
 
+  if (memuat) {
+    return <LayarMemuat />;
+  }
+
+  if (pesanError) {
+    return <LayarError pesan={pesanError} onCobaLagi={muatResep} />;
+  }
+
   const kata = kataKunci.toLowerCase();
-  const resepTampil = DAFTAR_RESEP.filter((resep) => {
+  const resepTampil = daftarResep.filter((resep) => {
     const cocokKata =
       resep.name.toLowerCase().includes(kata) ||
       resep.cuisine.toLowerCase().includes(kata);
@@ -94,6 +125,7 @@ export default function Beranda() {
           <KartuResep
             resep={item}
             tersimpan={tersimpan.includes(item.id)}
+            onTekan={() => router.push(`/resep/${item.id}`)}
             onTekanSimpan={() => ubahSimpan(item.id)}
           />
         )}
