@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LayarError, LayarMemuat } from '@/components/LayarStatus';
 import { WARNA } from '@/constants/warna';
-import { ambilDetailResep } from '@/lib/api';
+import { ambilDetailResep, ambilResepBerdasarkanTag } from '@/lib/api';
 
 export default function DetailResep() {
+  const router = useRouter();
   const { id } = useLocalSearchParams();
   const [resep, setResep] = useState(null);
+  const [resepSerupa, setResepSerupa] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [pesanError, setPesanError] = useState('');
 
@@ -18,6 +27,16 @@ export default function DetailResep() {
     try {
       const data = await ambilDetailResep(id);
       setResep(data);
+      if (data.tags?.length > 0) {
+        try {
+          const daftarTag = await ambilResepBerdasarkanTag(data.tags[0]);
+          setResepSerupa(daftarTag.filter((item) => item.id !== data.id));
+        } catch {
+          setResepSerupa([]);
+        }
+      } else {
+        setResepSerupa([]);
+      }
     } catch (error) {
       setPesanError(error.message);
     } finally {
@@ -100,6 +119,41 @@ export default function DetailResep() {
             {indeks + 1}. {langkah}
           </Text>
         ))}
+
+        {resepSerupa.length > 0 && (
+          <>
+            <Text style={styles.subjudul}>
+              Resep Serupa ({resep.tags[0]})
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.daftarSerupa}
+            >
+              {resepSerupa.map((item) => (
+                <Pressable
+                  key={item.id}
+                  style={styles.kartuSerupa}
+                  onPress={() => router.push(`/resep/${item.id}`)}
+                >
+                  <Image
+                    source={{ uri: item.image }}
+                    style={styles.gambarSerupa}
+                    resizeMode="cover"
+                  />
+                  <View style={styles.infoSerupa}>
+                    <Text style={styles.asalSerupa} numberOfLines={1}>
+                      {item.cuisine}
+                    </Text>
+                    <Text style={styles.namaSerupa} numberOfLines={2}>
+                      {item.name}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </>
+        )}
       </View>
     </ScrollView>
   );
@@ -209,5 +263,38 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: WARNA.teksRedup,
     paddingVertical: 4,
+  },
+  daftarSerupa: {
+    gap: 12,
+    paddingTop: 4,
+  },
+  kartuSerupa: {
+    width: 150,
+    backgroundColor: WARNA.latar,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+  },
+  gambarSerupa: {
+    width: '100%',
+    height: 100,
+    backgroundColor: WARNA.latarGambar,
+  },
+  infoSerupa: {
+    padding: 10,
+    gap: 4,
+  },
+  asalSerupa: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: WARNA.utama,
+    textTransform: 'uppercase',
+  },
+  namaSerupa: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: WARNA.teks,
+    lineHeight: 17,
   },
 });
